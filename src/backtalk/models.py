@@ -91,17 +91,17 @@ def _sha256(path: Path) -> str | None:
 class Parakeet:
     """Speech to text on the GPU with onnxruntime's CUDA build, else (on a Mac) on the CPU."""
 
-    def __init__(self, cache: Path) -> None:
+    def __init__(self, cache: Path, execution_providers: list[str] | None = None) -> None:
         import onnx_asr
 
-        providers = _providers(cache)
+        chosen = providers(cache) if execution_providers is None else execution_providers
         started = time.monotonic()
-        self._model = onnx_asr.load_model(PARAKEET_NAME, fetch(PARAKEET, cache), providers=providers)
+        self._model = onnx_asr.load_model(PARAKEET_NAME, fetch(PARAKEET, cache), providers=chosen)
         # Sessions share the model; one transcription runs at a time.
         self._lock = threading.Lock()
         # The first run builds CUDA kernels: done here, not on someone's first turn.
         self.transcribe(np.zeros(MODEL_RATE, dtype=np.float32))
-        print(f"loaded {MODEL} on {providers[0]} in {time.monotonic() - started:.1f} s", file=sys.stderr)
+        print(f"loaded {MODEL} on {chosen[0]} in {time.monotonic() - started:.1f} s", file=sys.stderr)
 
     def transcribe(self, audio: Samples) -> str:
         with self._lock:
@@ -109,7 +109,7 @@ class Parakeet:
         return text.strip()
 
 
-def _providers(cache: Path) -> list[str]:
+def providers(cache: Path) -> list[str]:
     """CUDA where onnxruntime is built with it, else the CPU.
 
     A CUDA build that can't reach a GPU falls back to the CPU with no more than

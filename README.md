@@ -8,13 +8,13 @@
 # backtalk
 
 A realtime speech server for the house: it hears and transcribes speech on the GPU and reads replies aloud in
-Chimera's voice, over the OpenAI Realtime protocol.
+Kokoro's voice (or Chimera's, via `BACKTALK_SPEAK`), over the OpenAI Realtime protocol.
 
 backtalk is a read-back speech server. It has no language model. It detects where speech starts and stops in the
 audio it's sent and transcribes each turn with NVIDIA's Parakeet TDT 0.6B v3, and it says the text it's given in
-Chimera's voice, through [chimera-tts](https://github.com/lowmagic/chimera-tts)'s speak build. A
-session that asks it to answer on its own is refused. The [spec](docs/SPEC.md) says exactly what it sends and
-accepts.
+Kokoro-82M's voice by default (or through [chimera-tts](https://github.com/lowmagic/chimera-tts)'s speak build
+when `BACKTALK_SPEAK` is set). A session that asks it to answer on its own is refused. The [spec](docs/SPEC.md)
+says exactly what it sends and accepts.
 
 ## How Conduit uses it
 
@@ -45,20 +45,25 @@ at `/v1/realtime` and runs as uid 8765. It reads:
 
 | Variable | What it is |
 | --- | --- |
-| `BACKTALK_SPEAK` | The speak worker, `speak/speak.mjs` in chimera-tts's build. Mount the build read-only, at `/srv/chimera` say, and set `/srv/chimera/speak/speak.mjs`. |
-| `BACKTALK_SPEAK_FLAGS` | Optional. The voice's settings, as flags for the speak worker, such as `--rate 0.9 --voicing 1.5 --plosives 1.5`: speed, more voice in b, d, g, v, z, and harder p, t, k, b, d, g (chimera-tts's README lists them all). Left out, the build's defaults. A flag the build doesn't take stops backtalk at start, saying which. |
+| `BACKTALK_VOICE` | Optional. Kokoro voice name (default `af_heart`) or comma-separated `name:weight` blend of voices from one accent (`en-us` `a*` or `en-gb` `b*`). Cannot be set together with `BACKTALK_SPEAK`. |
+| `BACKTALK_SPEED` | Optional. Kokoro speech rate multiplier between `0.5` and `2.0` (default `1.0`). |
+| `BACKTALK_SPEAK` | Optional. Switch from Kokoro to Chimera's speak worker, `speak/speak.mjs` in chimera-tts's build. Mount the build read-only, at `/srv/chimera` say, and set `/srv/chimera/speak/speak.mjs`. |
+| `BACKTALK_SPEAK_FLAGS` | Optional. The Chimera voice's settings, as flags for the speak worker, such as `--rate 0.9 --voicing 1.5 --plosives 1.5`: speed, more voice in b, d, g, v, z, and harder p, t, k, b, d, g (chimera-tts's README lists them all). Left out, the build's defaults. A flag the build doesn't take stops backtalk at start, saying which. |
 | `BACKTALK_API_KEY` | Optional. When set, every connection must send `Authorization: Bearer <key>` or is refused with 401. Put the same key in the profile's `voice.speech_server.api_key`. |
-| `BACKTALK_CACHE` | Where the models download on first start (about 2.6 GB) and load from after. The image sets `/var/cache/backtalk`; mount a persistent volume there, writable by uid 8765. |
+| `BACKTALK_CACHE` | Where the models download on first start (about 2.6 GB for Parakeet/Silero, plus ~330 MB for Kokoro) and load from after. The image sets `/var/cache/backtalk`; mount a persistent volume there, writable by uid 8765. |
 
-With podman and the NVIDIA Container Toolkit's CDI spec:
+With podman and the NVIDIA Container Toolkit's CDI spec (using the default Kokoro voice):
 
 ```sh
 podman run -d --name backtalk --device nvidia.com/gpu=all \
   -p 192.168.1.20:8765:8765 \
-  -v /srv/chimera:/srv/chimera:ro -v backtalk-cache:/var/cache/backtalk \
-  -e BACKTALK_SPEAK=/srv/chimera/speak/speak.mjs -e BACKTALK_API_KEY \
+  -v backtalk-cache:/var/cache/backtalk \
+  -e BACKTALK_VOICE=af_heart -e BACKTALK_API_KEY \
   ghcr.io/lowmagic/backtalk@sha256:<digest>
 ```
+
+To use Chimera instead, mount `/srv/chimera:/srv/chimera:ro` and pass `-e BACKTALK_SPEAK=/srv/chimera/speak/speak.mjs`
+(without `BACKTALK_VOICE`).
 
 Then set the profile's speech server to `ws://192.168.1.20:8765/v1/realtime` and run Conduit's speech server test.
 The first start downloads the models before it listens; a start finds them by hash and listens within seconds.
@@ -95,4 +100,7 @@ the org standards copies and needs the network.
 - [Silero VAD](https://github.com/snakers4/silero-vad), MIT, as
   [istupakov/silero-vad-onnx](https://huggingface.co/istupakov/silero-vad-onnx).
 
-Both are pinned to a commit and checked by sha256 in `src/backtalk/models.py`.
+- [Kokoro-82M v1.0 ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), Apache 2.0, pinned to a commit
+  and checked by sha256 in `src/backtalk/kokoro.py` (uses `espeak-ng` via `phonemizer`).
+
+Parakeet and Silero are pinned to a commit and checked by sha256 in `src/backtalk/models.py`.

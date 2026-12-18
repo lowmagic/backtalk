@@ -72,7 +72,8 @@ there.
 
 ## Reading back
 
-- **READ-1: Text read aloud in Chimera's voice.** A `response.create` reads text aloud through the speak worker.
+- **READ-1: Text read aloud in Kokoro's or Chimera's voice.** A `response.create` reads text aloud through the
+  configured speaker (Kokoro-82M ONNX by default, or Chimera's speak worker when `BACKTALK_SPEAK` is set).
   The text is the user messages in the response's `input` (conduit_push's read-back sentence, sent with
   `conversation: "none"`), or, with no `input`, the newest user message a `conversation.item.create` added (Classic
   voice's speak socket). A response with no text to read is refused with an `error` coded `missing_text`.
@@ -96,12 +97,14 @@ there.
 - **READ-7: Audio before the whole sentence is ready.** A response's first audio goes out before the speak
   worker has said the rest of its text.
 
-## Speak worker
+## Speaker
 
-- **SPEAK-1: One long-lived worker.** backtalk runs `node $BACKTALK_SPEAK $BACKTALK_SPEAK_FLAGS --serve` as one
-  child process, which loads Chimera's voice once and says one text at a time, over the line protocol of
-  chimera-tts's speak build. The flags are the voice's settings, such as its speed, which the build checks.
-  It starts with backtalk, which says a word through it before taking connections and stops if it can't.
+- **SPEAK-1: One long-lived speaker.** By default backtalk loads Kokoro-82M ONNX (`onnx-community/Kokoro-82M-v1.0-ONNX`,
+  Apache 2.0, pinned by commit and sha256) in-process via `onnxruntime` and `phonemizer` (`espeak-ng`), using
+  `BACKTALK_VOICE` (default `af_heart`, or `name:weight` blend from one accent) and `BACKTALK_SPEED` (default `1.0`).
+  When `BACKTALK_SPEAK` is set (mutually exclusive with `BACKTALK_VOICE`), backtalk runs
+  `node $BACKTALK_SPEAK $BACKTALK_SPEAK_FLAGS --serve` as one child process, over the line protocol of chimera-tts's
+  speak build. Either way, backtalk says a word through the speaker before taking connections and stops if it can't.
 - **SPEAK-2: Restarted when it fails.** A worker that exits, gives no answer in 60 s, or answers something else
   than the request is stopped and started again for the next request. The request it failed ends as in READ-6.
 

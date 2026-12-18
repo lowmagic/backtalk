@@ -160,7 +160,7 @@ def _ask(server: Server, messages: list[dict[str, Any]]) -> Reply:
     }
     if server.temperature is not None:
         body["temperature"] = server.temperature
-    headers = {"Content-Type": "application/json"}
+    headers = {"Content-Type": "application/json", "User-Agent": "backtalk-call-model-eval/1.0"}
     if server.key:
         headers["Authorization"] = f"Bearer {server.key}"
     request = urllib.request.Request(  # noqa: S310 - main() takes only an http(s) --url

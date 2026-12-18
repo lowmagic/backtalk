@@ -15,7 +15,8 @@ rule, it says so, and it wins.
     Hugging Face or Node.
   - `settings.py` (what `session.update` may set), `vad.py` (where speech starts and stops) and `audio.py` (wire
     audio and rates) are plain functions and data the session uses.
-  - `models.py` and `speak.py`: the real models and worker behind those Protocols.
+  - `models.py`, `kokoro.py` and `speak.py`: the real models, Kokoro ONNX speaker, and Chimera worker behind those
+    Protocols.
 - The protocol follows what conduit_push's read-back support and Conduit's speech server clients send and check.
   An event, field or error code they rely on is interface: change it only against their source.
 

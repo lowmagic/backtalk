@@ -1,7 +1,7 @@
 [project]
 name = "backtalk"
 version = "0.0.0"
-description = "A realtime speech server for the house: it hears and transcribes speech on the GPU and reads replies aloud in Chimera's voice, over the OpenAI Realtime protocol"
+description = "A realtime speech server for the house: it hears and transcribes speech on the GPU and reads replies aloud in Kokoro's or Chimera's voice, over the OpenAI Realtime protocol"
 requires-python = ">=3.14"
 dependencies = [
     "huggingface-hub>=2.4.0",
@@ -10,6 +10,7 @@ dependencies = [
     # The same `onnxruntime` module either way: CUDA's build where the GPU host runs it, the CPU one on a Mac.
     "onnxruntime>=1.31.1 ; sys_platform != 'linux'",
     "onnxruntime-gpu>=1.31.1 ; sys_platform == 'linux'",
+    "phonemizer>=3.6.0",
     "soxr>=1.1.0",
     "websockets>=17.4",
 ]
@@ -22,7 +23,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.uv]
-required-version = "==0.13.1"
+required-version = "==0.13.8"
 
 [dependency-groups]
 dev = [
@@ -95,6 +96,6 @@ strict = true
 files = ["src"]
 
 [[tool.mypy.overrides]]
-# Neither ships type information; their calls are wrapped in typed functions in audio.py and models.py.
-module = ["soxr", "onnxruntime"]
+# None of these ship type information; their calls are wrapped in typed functions in audio.py, models.py, and kokoro.py.
+module = ["soxr", "onnxruntime", "phonemizer", "phonemizer.*"]
 ignore_missing_imports = true
