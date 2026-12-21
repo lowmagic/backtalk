@@ -1,4 +1,4 @@
-<!-- lowmagic/.github code-standards/python.md at cca8c65ba8c04cfe250b83b91ba69947f014e082. Change it there, then run make sync-standards. -->
+<!-- lowmagic/.github code-standards/python.md at 044c5aace4448f810098cba070f30562254b2c88. Change it there, then run make sync-standards. -->
 # Python standards
 
 Decisions for Python code, beneath the org [standards](https://github.com/lowmagic/.github/blob/main/code-standards/README.md). `ruff.toml` holds the mechanical rules; this file holds what a linter can't check.

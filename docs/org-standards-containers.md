@@ -1,4 +1,4 @@
-<!-- lowmagic/.github code-standards/containers.md at cca8c65ba8c04cfe250b83b91ba69947f014e082. Change it there, then run make sync-standards. -->
+<!-- lowmagic/.github code-standards/containers.md at 044c5aace4448f810098cba070f30562254b2c88. Change it there, then run make sync-standards. -->
 # Container standards
 
 Decisions for Dockerfiles and compose files, beneath the org [standards](https://github.com/lowmagic/.github/blob/main/code-standards/README.md). Python images also follow [python.md](https://github.com/lowmagic/.github/blob/main/code-standards/python.md): they install with `uv sync --frozen`, never pip.
