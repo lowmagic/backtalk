@@ -1,4 +1,4 @@
-<!-- lowmagic/.github code-standards/README.md at cca8c65ba8c04cfe250b83b91ba69947f014e082. Change it there, then run make sync-standards. -->
+<!-- lowmagic/.github code-standards/README.md at 044c5aace4448f810098cba070f30562254b2c88. Change it there, then run make sync-standards. -->
 # Standards
 
 Each principle from [PRINCIPLES.md](https://github.com/lowmagic/.github/blob/main/PRINCIPLES.md) turned into rules you can check in review, arranged by where a reviewer looks. When they pull against each other, pick what works and is easiest to undo.
@@ -95,7 +95,7 @@ Few, focused tests of consequential behavior, at boundaries that stay put.
 
 ## Deployment repos
 
-Deployment facts go in a parallel private repo, `<name>-deployment`, kept in the deployer's personal GitHub account, not the org. It holds the values the project repo can't (addresses, scope, secrets, release pins) and the automation that applies them. The project repo's architecture names what it owns. A repo that deploys shared infrastructure rather than one project is a deployment repo with no project repo, named for what it deploys. These rules replace the general ones they name, and everything else applies as written, including the copies of these standards, `AGENTS.md`, and `make check`.
+Deployment facts go in a private deployment repo kept in the deployer's personal GitHub account, not the org: `<name>-deployment` beside the project, or the house's deployment repo when the house deploys the project. It holds the values the project repo can't (addresses, scope, secrets, release pins) and the automation that applies them. The project repo's architecture names what it owns. A repo that deploys shared infrastructure rather than one project is a deployment repo with no project repo, named for what it deploys. These rules replace the general ones they name, and everything else applies as written, including the copies of these standards, `AGENTS.md`, and `make check`.
 
 - **Privacy:** hostnames, addresses, and deployment config belong here, since holding them is its job. Secrets follow [Secrets](#secrets), and real scan output and user data are never committed.
 - **Docs:** it has no spec or roadmap. The project repo's spec says what it holds, and its roadmap orders the work. Its README says what it deploys, links the project repo's section naming what it owns, then covers first deploy, upgrades, and secrets. A decision about the deployment itself (hosts, hypervisor, layout) gets an ADR in its `docs/stack.md`. A decision about the product belongs in the project repo. Its `docs/standards.md` holds rules about the deployment itself; the project repo's holds the rest. A deployment repo with no project repo says in its README what it owns, and keeps its planned work in its own `docs/ROADMAP.md` and all its rules in its own `docs/standards.md`. Its roadmap's slices name the part of that ownership they deliver, in place of spec requirements.
