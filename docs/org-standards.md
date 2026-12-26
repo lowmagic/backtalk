@@ -1,4 +1,4 @@
-<!-- lowmagic/.github code-standards/README.md at 044c5aace4448f810098cba070f30562254b2c88. Change it there, then run make sync-standards. -->
+<!-- lowmagic/.github code-standards/README.md at 2bede3a. Change it there, then run make sync-standards. -->
 # Standards
 
 Each principle from [PRINCIPLES.md](https://github.com/lowmagic/.github/blob/main/PRINCIPLES.md) turned into rules you can check in review, arranged by where a reviewer looks. When they pull against each other, pick what works and is easiest to undo.
